@@ -1,0 +1,17 @@
+(library
+ (name targets_python)
+ (public_name py-spectec.target)
+ (modules (:standard \ register))
+ (libraries spectec spectec.cli spectec.common spectec.lang core yojson bignum))
+
+(library
+ (name register_python)
+ (public_name py-spectec.plugin)
+ (modules register)
+ (libraries spectec.cli py-spectec.target))
+
+(plugin
+ (name python)
+ (package py-spectec)
+ (libraries py-spectec.plugin)
+ (site (spectec target_plugins)))

@@ -1,0 +1,3 @@
+[submodule "deps/spectecx"]
+	path = spectecx
+	url = https://github.com/kaist-plrg/spectecx
