@@ -1,0 +1,131 @@
+dec $as_int(value) : int
+def $as_int(_INT n) = n
+def $as_int(_Bool false) = 0
+def $as_int(_Bool true) = 1
+
+dec $floordiv(int, int) : int
+def $floordiv(n_1, n_2) = $((n_1 / n_2) - 1)
+  -- if $(n_1 < 0) =/= $(n_2 < 0)
+  -- if $(n_1 \ n_2) =/= 0
+def $floordiv(n_1, n_2) = $(n_1 / n_2)
+  -- otherwise
+
+dec $rshift(int, int) : int
+def $rshift(n, 0) = n
+def $rshift(0, n_k) = 0
+  -- if $(n_k > 0)
+def $rshift($(-1), n_k) = $(-1)
+  -- if $(n_k > 0)
+def $rshift(n, n_k) = $rshift($floordiv(n, 2), $(n_k - 1))
+  -- otherwise
+
+dec $lowbit(int) : int
+def $lowbit(n) = $(n - 2 * $floordiv(n, 2))
+
+dec $bitand(int, int) : int
+def $bitand(0, n) = 0
+def $bitand($(-1), n) = n
+def $bitand(n_1, n_2) =
+  $($lowbit(n_1) * $lowbit(n_2) + 2 * $bitand($floordiv(n_1, 2), $floordiv(n_2, 2)))
+  -- otherwise
+
+rule Eval/integer/add:
+  ADD e_1 e_2 ==> (_INT $(n_1 + n_2))
+  -- Eval: e_1 ==> v_1
+  -- Eval: e_2 ==> v_2
+  -- if n_1 = $as_int(v_1)
+  -- if n_2 = $as_int(v_2)
+
+rule Eval/integer/sub:
+  SUB e_1 e_2 ==> (_INT $(n_1 - n_2))
+  -- Eval: e_1 ==> v_1
+  -- Eval: e_2 ==> v_2
+  -- if n_1 = $as_int(v_1)
+  -- if n_2 = $as_int(v_2)
+
+rule Eval/integer/mult:
+  MULT e_1 e_2 ==> (_INT $(n_1 * n_2))
+  -- Eval: e_1 ==> v_1
+  -- Eval: e_2 ==> v_2
+  -- if n_1 = $as_int(v_1)
+  -- if n_2 = $as_int(v_2)
+
+rule Eval/integer/floordiv:
+  FLOORDIV e_1 e_2 ==> (_INT $floordiv(n_1, n_2))
+  -- Eval: e_1 ==> v_1
+  -- Eval: e_2 ==> v_2
+  -- if n_1 = $as_int(v_1)
+  -- if n_2 = $as_int(v_2)
+  -- if n_2 =/= 0
+
+rule Eval/integer/mod:
+  MOD e_1 e_2 ==> (_INT $(n_1 - n_2 * $floordiv(n_1, n_2)))
+  -- Eval: e_1 ==> v_1
+  -- Eval: e_2 ==> v_2
+  -- if n_1 = $as_int(v_1)
+  -- if n_2 = $as_int(v_2)
+  -- if n_2 =/= 0
+
+rule Eval/integer/bitand:
+  BITAND e_1 e_2 ==> (_INT $bitand(n_1, n_2))
+  -- Eval: e_1 ==> v_1
+  -- Eval: e_2 ==> v_2
+  -- if n_1 = $as_int(v_1)
+  -- if n_2 = $as_int(v_2)
+  -- if v_1 = (_INT n_1) \/ v_2 = (_INT n_2)
+
+rule Eval/integer/bitor:
+  BITOR e_1 e_2 ==> (_INT $(n_1 + n_2 - $bitand(n_1, n_2)))
+  -- Eval: e_1 ==> v_1
+  -- Eval: e_2 ==> v_2
+  -- if n_1 = $as_int(v_1)
+  -- if n_2 = $as_int(v_2)
+  -- if v_1 = (_INT n_1) \/ v_2 = (_INT n_2)
+
+rule Eval/integer/bitxor:
+  BITXOR e_1 e_2 ==> (_INT $(n_1 + n_2 - 2 * $bitand(n_1, n_2)))
+  -- Eval: e_1 ==> v_1
+  -- Eval: e_2 ==> v_2
+  -- if n_1 = $as_int(v_1)
+  -- if n_2 = $as_int(v_2)
+  -- if v_1 = (_INT n_1) \/ v_2 = (_INT n_2)
+
+rule Eval/integer/lshift-zero:
+  LSHIFT e_1 e_2 ==> (_INT 0)
+  -- Eval: e_1 ==> v_1
+  -- Eval: e_2 ==> v_2
+  -- if 0 = $as_int(v_1)
+  -- if n_k = $as_int(v_2)
+  -- if $(n_k >= 0)
+
+rule Eval/integer/lshift:
+  LSHIFT e_1 e_2 ==> (_INT $(n * (2 ^ n_k)))
+  -- Eval: e_1 ==> v_1
+  -- Eval: e_2 ==> v_2
+  -- if n = $as_int(v_1)
+  -- if n_k = $as_int(v_2)
+  -- if n =/= 0
+  -- if $(n_k >= 0)
+
+rule Eval/integer/rshift:
+  RSHIFT e_1 e_2 ==> (_INT $rshift(n, n_k))
+  -- Eval: e_1 ==> v_1
+  -- Eval: e_2 ==> v_2
+  -- if n = $as_int(v_1)
+  -- if n_k = $as_int(v_2)
+  -- if $(n_k >= 0)
+
+rule Eval/integer/uadd:
+  UADD e ==> (_INT n)
+  -- Eval: e ==> v
+  -- if n = $as_int(v)
+
+rule Eval/integer/usub:
+  USUB e ==> (_INT $(-n))
+  -- Eval: e ==> v
+  -- if n = $as_int(v)
+
+rule Eval/integer/invert:
+  INVERT e ==> (_INT $(-n - 1))
+  -- Eval: e ==> v
+  -- if n = $as_int(v)

@@ -7,5 +7,6 @@ let format_output = function
   | [v] -> (
       match Value.flatten_case_v v with
       | _, ["_INT"], [n] -> Bigint.to_string (Lang.Xl.Num.to_int (Value.get_num n))
-      | _ -> failwith "expected _INT")
-  | _ -> failwith "expected one integer"
+      | _, ["_Bool"], [b] -> if Value.get_bool b then "True" else "False"
+      | _ -> failwith "expected _INT or _Bool")
+  | _ -> failwith "expected one value"

@@ -6,12 +6,31 @@ let number : Yojson.Safe.t -> Value.t = function
   | `Intlit s -> Value.int (Bigint.of_string s)
   | _ -> failwith "expected integer"
 
-let integer n = case_v ~var:"value" [tag "INT"; arg (number n)]
+let literal name payload = case_v ~var:"value" [tag name; arg payload]
+
+let unary name operand =
+  match name with
+  | "uadd" | "usub" | "invert" ->
+      let unop = case_v ~var:"unop" [kw (String.uppercase_ascii name)] in
+      case_v ~var:"expr" [arg unop; arg operand]
+  | _ -> failwith "invalid unary operator"
+
+let binary_operator = function
+  | ("add" | "sub" | "mult" | "floordiv" | "mod"
+    | "bitand" | "bitor" | "bitxor" | "lshift" | "rshift") as name ->
+      kw (String.uppercase_ascii name)
+  | _ -> failwith "invalid binary operator"
+
+let binary name left right =
+  let binop = case_v ~var:"binop" [binary_operator name] in
+  case_v ~var:"expr" [arg binop; arg left; arg right]
 
 let rec decode = function
-  | `List [`String "int"; n] -> integer n
-  | `List [`String "add"; a; b] ->
-      case_v ~var:"expr" [arg (decode a); op "+"; arg (decode b)]
+  | `List [`String "int"; n] -> literal "INT" (number n)
+  | `List [`String "bool"; `Bool b] -> literal "Bool" (Value.bool b)
+  | `List [`String "unop"; `String name; operand] -> unary name (decode operand)
+  | `List [`String "binop"; `String name; left; right] ->
+      binary name (decode left) (decode right)
   | _ -> failwith "invalid expression"
 
 let error filename msg =

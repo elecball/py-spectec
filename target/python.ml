@@ -24,7 +24,7 @@ module Eval : Spectec.Task.S with type input = string = struct
   let format_output = Unparse.format_output
   let save_output _ _ = ()
 
-  let run _ ~values ~eval_rel ~eval_func:_ = eval_rel "Eval_expr" values
+  let run _ ~values ~eval_rel ~eval_func:_ = eval_rel "Eval" values
 end
 
 module Eval_cli : Cli.Task_cli.S = struct

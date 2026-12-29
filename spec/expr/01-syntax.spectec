@@ -1,0 +1,24 @@
+syntax value =
+  | _INT int
+  | _Bool bool
+
+syntax unop =
+  | UADD | USUB | INVERT
+
+syntax binop =
+  | ADD | SUB | MULT | FLOORDIV | MOD
+  | BITAND | BITOR | BITXOR | LSHIFT | RSHIFT
+
+syntax expr =
+  | value
+  | binop expr expr
+  | unop expr
+
+var e : expr
+var v : value
+var n : int
+var b : bool
+
+relation Eval:
+  expr ==> value
+  hint(input %0)

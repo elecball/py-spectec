@@ -1,0 +1,14 @@
+rule Eval/boolean/bitand:
+  BITAND e_1 e_2 ==> (_Bool (b_1 /\ b_2))
+  -- Eval: e_1 ==> (_Bool b_1)
+  -- Eval: e_2 ==> (_Bool b_2)
+
+rule Eval/boolean/bitor:
+  BITOR e_1 e_2 ==> (_Bool (b_1 \/ b_2))
+  -- Eval: e_1 ==> (_Bool b_1)
+  -- Eval: e_2 ==> (_Bool b_2)
+
+rule Eval/boolean/bitxor:
+  BITXOR e_1 e_2 ==> (_Bool (b_1 =/= b_2))
+  -- Eval: e_1 ==> (_Bool b_1)
+  -- Eval: e_2 ==> (_Bool b_2)

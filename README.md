@@ -1,7 +1,9 @@
 # py-spectec
 
 A small executable specification of Python expressions in [SpecTecX](https://github.com/kaist-plrg/spectecx), tested against CPython.
-The [specification](spec/expr.spectec) covers signed integer literals and addition, including nested sums.
+The [specification](spec/expr/) covers integer and Boolean literals, unary operators (`+`, `-`, `~`), arithmetic (`+`, `-`, `*`, `//`, `%`), and bitwise operations (`&`, `|`, `^`, `<<`, `>>`). Divisors must be nonzero and shift counts nonnegative.
+Unary operators return integers. CPython 3.15 deprecates `~` on Booleans. Tests compare results only, excluding warnings.
+For two Boolean operands, `&`, `|`, and `^` return a Boolean. All other supported binary operations return an integer.
 
 ## Setup
 
@@ -17,5 +19,5 @@ make test
 
 ## Tests
 
-Each non-comment line in `tests/*.py` is an independent expression.
-Add sums to [tests/arithmetic.py](tests/arithmetic.py) and run `make test` to compare the results with CPython.
+Each non-comment line in `tests/expr/*.py` is an independent expression.
+Add expressions to [tests/expr/arithmetic.py](tests/expr/arithmetic.py) and run `make test` to compare the results with CPython.

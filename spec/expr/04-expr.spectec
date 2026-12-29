@@ -1,0 +1,2 @@
+rule Eval/expr/literal:
+  v ==> v
