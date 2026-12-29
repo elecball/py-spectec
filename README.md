@@ -5,7 +5,7 @@ The [specification](spec/expr.spectec) covers signed integer literals and additi
 
 ## Setup
 
-Requires opam and CPython 3.14.10 (pinned in [`.python-version`](.python-version)).
+Requires opam and CPython 3.15.3 (pinned in [`.python-version`](.python-version)).
 
 ```sh
 git submodule update --init
